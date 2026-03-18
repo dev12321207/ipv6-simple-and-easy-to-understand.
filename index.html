@@ -1,0 +1,582 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPv6 Addressing – Types, Uses & Examples</title>
+    <style>
+        /* 
+         * MODERN CSS RESET & VARIABLES
+         * Professional standards for consistency across browsers.
+         */
+        :root {
+            --primary-color: #2563eb;       /* Modern Blue */
+            --primary-dark: #1e40af;        /* Darker Blue for interactions */
+            --accent-color: #06b6d4;        /* Cyan for highlights */
+            --text-main: #1f2937;           /* Dark Grey for readability */
+            --text-light: #6b7280;          /* Muted Grey */
+            --bg-body: #f3f4f6;             /* Light Grey Background */
+            --bg-card: #ffffff;             /* White Card Background */
+            --code-bg: #1e293b;             /* Dark Slate for code blocks */
+            --code-text: #e2e8f0;           /* Light text for code */
+            --success: #10b981;             /* Green for benefits */
+            --danger: #ef4444;              /* Red for warnings */
+            
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-footer: 'Britannia', 'Times New Roman', serif; /* Requested Font */
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            
+            --radius: 12px;
+            --container-width: 1100px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 
+         * LAYOUT UTILITIES 
+         */
+        .container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-padding {
+            padding: 60px 0;
+        }
+
+        /* 
+         * HEADER 
+         */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 80px 0 60px;
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* 
+         * TYPOGRAPHY & TAGS 
+         */
+        h2 {
+            font-size: 2rem;
+            color: var(--text-main);
+            margin-bottom: 25px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h2::after {
+            content: '';
+            display: block;
+            width: 50%;
+            height: 4px;
+            background: var(--accent-color);
+            margin-top: 5px;
+            border-radius: 2px;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin: 20px 0 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+        }
+
+        ul {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        li::before {
+            content: '•';
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+
+        /* Custom Bullet colors */
+        .check-list li::before { content: '✓'; color: var(--success); font-size: 1.2rem; top: 0; }
+        .cross-list li::before { content: '✕'; color: var(--danger); font-size: 1.2rem; top: 0; }
+
+        /* 
+         * COMPONENTS: CARDS & GRIDS 
+         */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 5px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-top-color: var(--accent-color);
+        }
+
+        /* Specific Card Themes */
+        .card.unicast { border-top-color: #3b82f6; }
+        .card.multicast { border-top-color: #8b5cf6; }
+        .card.anycast { border-top-color: #ec4899; }
+        .card.link-local { border-top-color: #f59e0b; }
+        .card.ula { border-top-color: #10b981; }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        /* 
+         * CODE BLOCKS 
+         */
+        .code-block {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            margin: 15px 0;
+            position: relative;
+            overflow-x: auto;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .code-label {
+            display: block;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* 
+         * TABLE STYLING 
+         */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 600px; /* Prevent crushing on mobile */
+        }
+
+        th, td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background-color: var(--primary-dark);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:nth-child(even) { background-color: #f9fafb; }
+
+        /* 
+         * ALERTS & TIPS 
+         */
+        .alert-box {
+            padding: 20px;
+            border-radius: var(--radius);
+            margin: 20px 0;
+            display: flex;
+            align-items: start;
+            gap: 15px;
+        }
+
+        .alert-box.important {
+            background-color: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #9f1239;
+        }
+
+        .alert-box.exam-tip {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .alert-icon { font-size: 1.5rem; }
+
+        /* 
+         * FOOTER 
+         */
+        footer {
+            background-color: #111827;
+            color: #9ca3af;
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 60px;
+            border-top: 5px solid var(--accent-color);
+        }
+
+        .footer-credit {
+            font-family: var(--font-footer);
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        /* 
+         * ANIMATION CLASSES (JS Triggered)
+         */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 
+         * RESPONSIVE DESIGN 
+         */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .section-padding { padding: 40px 0; }
+            header { clip-path: none; padding: 60px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header>
+        <div class="container">
+            <span style="background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Beginner Friendly</span>
+            <h1>IPv6 Addressing</h1>
+            <p class="subtitle">Types, Uses & Examples</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Introduction Section -->
+        <section class="section-padding reveal">
+            <div class="grid-2">
+                <div>
+                    <h2>What is IPv6?</h2>
+                    <p>IPv6 (Internet Protocol version 6) is the next-generation IP addressing system designed to replace IPv4.</p>
+                    
+                    <h3>Why IPv6?</h3>
+                    <ul class="check-list">
+                        <li>IPv6 provides huge address space (128-bit)</li>
+                        <li>Better security, auto-configuration, and efficient routing</li>
+                    </ul>
+                    <ul class="cross-list">
+                        <li>IPv4 addresses are almost exhausted</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>IPv6 Address Format</h3>
+                        <ul>
+                            <li>128-bit address</li>
+                            <li>Written in hexadecimal</li>
+                        </ul>
+                        <div class="code-block">
+                            <span class="code-label">Full Example</span>
+                            2001:0db8:85a3:0000:0000:8a2e:0370:7334
+                        </div>
+                        <div class="code-block">
+                            <span class="code-label">Shortened</span>
+                            2001:db8:85a3::8a2e:370:7334
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Types of Addresses -->
+        <section class="section-padding reveal">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h2>Types of IPv6 Addresses</h2>
+                <p>IPv6 addresses are mainly divided into 5 types. Let’s understand each one with uses and examples.</p>
+            </div>
+
+            <div class="grid-3">
+                <!-- Type 1: Unicast (Global) -->
+                <div class="card unicast">
+                    <span class="card-icon">🌐</span>
+                    <h3>1. Global Unicast</h3>
+                    <p><strong>Public IPv6.</strong> Identifies one single device. Routable on the Internet, similar to Public IPv4.</p>
+                    <div class="code-block">
+                        <span class="code-label">Range</span>
+                        2000::/3
+                    </div>
+                    <div class="code-block">
+                        <span class="code-label">Example</span>
+                        2001:db8:1:1::10/64
+                    </div>
+                    <p class="text-sm"><strong>Use:</strong> Web servers, Email servers, Cloud services.</p>
+                </div>
+
+                <!-- Type 2: Link-Local -->
+                <div class="card link-local">
+                    <span class="card-icon">🔗</span>
+                    <h3>2. Link-Local</h3>
+                    <p>Used for local network communication only. <strong>Not routable</strong>. Automatically assigned.</p>
+                    <div class="code-block">
+                        <span class="code-label">Prefix</span>
+                        FE80::/10
+                    </div>
+                    <div class="code-block">
+                        <span class="code-label">Example</span>
+                        FE80::1A2B:3C4D:5E6F
+                    </div>
+                    <div class="alert-box important">
+                        <span class="alert-icon">⚠️</span>
+                        <div><strong>Important:</strong> IPv6 routing does NOT work without link-local addresses.</div>
+                    </div>
+                </div>
+
+                <!-- Type 3: Unique Local -->
+                <div class="card ula">
+                    <span class="card-icon">🏢</span>
+                    <h3>3. Unique Local (ULA)</h3>
+                    <p><strong>Private IPv6 address.</strong> Similar to IPv4 private IPs (192.168.x.x). Not accessible from Internet.</p>
+                    <div class="code-block">
+                        <span class="code-label">Prefix</span>
+                        FC00::/7 (Mostly FD00::/8)
+                    </div>
+                    <div class="code-block">
+                        <span class="code-label">Example</span>
+                        FD12:3456:789A::1/64
+                    </div>
+                    <p class="text-sm"><strong>Use:</strong> Internal company networks.</p>
+                </div>
+
+                <!-- Type 4: Multicast -->
+                <div class="card multicast">
+                    <span class="card-icon">📡</span>
+                    <h3>4. Multicast</h3>
+                    <p><strong>One-to-many.</strong> Data sent to multiple devices at once. Replaces Broadcast.</p>
+                    <div class="code-block">
+                        <span class="code-label">Prefix</span>
+                        FF00::/8
+                    </div>
+                    <div class="code-block">
+                        <span class="code-label">Example</span>
+                        FF02::1 (All Devices)<br>
+                        FF02::2 (All Routers)
+                    </div>
+                    <p class="text-sm"><strong>Use:</strong> Routing protocols, Neighbor Discovery.</p>
+                </div>
+
+                <!-- Type 5: Anycast -->
+                <div class="card anycast">
+                    <span class="card-icon">📍</span>
+                    <h3>5. Anycast</h3>
+                    <p>Same IPv6 address assigned to multiple devices. Traffic goes to the <strong>nearest</strong> device.</p>
+                    <div class="code-block">
+                        <span class="code-label">Example (Google DNS)</span>
+                        2001:4860:4860::8888
+                    </div>
+                    <p class="text-sm"><strong>Use:</strong> Load balancing, High availability, DNS.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Table -->
+        <section class="section-padding reveal">
+            <h2>Quick Comparison</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>One / Many</th>
+                            <th>Routable</th>
+                            <th>Primary Use</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Global Unicast</td>
+                            <td>One</td>
+                            <td>Yes</td>
+                            <td>Internet communication</td>
+                        </tr>
+                        <tr>
+                            <td>Link-Local</td>
+                            <td>One</td>
+                            <td>No</td>
+                            <td>Local network</td>
+                        </tr>
+                        <tr>
+                            <td>Unique Local</td>
+                            <td>One</td>
+                            <td>No</td>
+                            <td>Private internal network</td>
+                        </tr>
+                        <tr>
+                            <td>Multicast</td>
+                            <td>Many</td>
+                            <td>Yes (Scope-based)</td>
+                            <td>Routing, discovery</td>
+                        </tr>
+                        <tr>
+                            <td>Anycast</td>
+                            <td>One (Nearest)</td>
+                            <td>Yes</td>
+                            <td>Load balancing</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Real World & Exams -->
+        <section class="section-padding reveal">
+            <div class="grid-2">
+                <div>
+                    <h3>IPv6 in Real Network Example</h3>
+                    <div class="code-block">
+PC IPv6:        2001:db8:1::10
+Router LL:      FE80::1
+Internal Server FD00:1::20
+Multicast Addr: FF02::1
+                    </div>
+                    <ul>
+                        <li>PC uses <strong>Global Unicast</strong> to access Internet.</li>
+                        <li>PC uses <strong>Link-Local</strong> to talk to router.</li>
+                        <li>Company uses <strong>ULA</strong> internally.</li>
+                        <li>Router uses <strong>Multicast</strong> for routing updates.</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <div class="alert-box exam-tip">
+                        <span class="alert-icon">🎯</span>
+                        <div>
+                            <h3>Exam Tips (VERY IMPORTANT)</h3>
+                            <ul>
+                                <li>👉 IPv6 has <strong>NO Broadcast</strong>.</li>
+                                <li>👉 Multicast replaces broadcast.</li>
+                                <li>👉 Link-local is mandatory for routing.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p class="footer-credit">Written by Dev.</p>
+            <p style="font-size: 0.8rem; margin-top: 10px;">&copy; <span id="year"></span> IPv6 Guide.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        // 1. Dynamic Year in Footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // 2. Scroll Animation (Intersection Observer)
+        // Adds the 'active' class to elements with class 'reveal' when they enter viewport
+        const observerOptions = {
+            threshold: 0.15, // Trigger when 15% of element is visible
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // 3. Simple Interaction: Log to console to prove JS is active
+        console.log("IPv6 Page Loaded successfully. Designed by Senior Front-End Dev.");
+    </script>
+
+</body>
+</html>
